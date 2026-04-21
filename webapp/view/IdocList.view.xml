@@ -1,0 +1,169 @@
+<mvc:View controllerName="com.duhamel.project3.controller.IdocList"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+
+    <Page id="idIdocListPage"
+          showNavButton="true"
+          navButtonPress="onNavBack"
+          busy="{idocModel>/busy}">
+
+        <!-- Header personnalisé -->
+        <customHeader>
+            <Bar>
+                <contentLeft>
+                    <Button icon="sap-icon://nav-back"
+                            press="onNavBack"
+                            type="Transparent" />
+                </contentLeft>
+                <contentMiddle>
+                    <Title text="Monitoring IDoc"
+                           level="H4" />
+                </contentMiddle>
+                <contentRight>
+                    <Button icon="sap-icon://refresh"
+                            tooltip="Rafraîchir"
+                            press="onRefresh"
+                            type="Transparent" />
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <content>
+
+            <!-- Bandeau statistiques -->
+            <HBox justifyContent="SpaceBetween"
+                  class="sapUiSmallMargin sapUiSmallMarginBottom">
+
+                <GenericTile class="sapUiTinyMarginEnd"
+                             header="IDocs statut 53"
+                             subheader="Application posted"
+                             press="onRefresh"
+                             frameType="TwoByOne">
+                    <tileContent>
+                        <TileContent>
+                            <content>
+                                <NumericContent
+                                    value="{= ${idocModel>/IdocList}.length }"
+                                    icon="sap-icon://document-text"
+                                    valueColor="Good" />
+                            </content>
+                        </TileContent>
+                    </tileContent>
+                </GenericTile>
+
+            </HBox>
+
+            <!-- Barre de recherche -->
+            <Toolbar class="sapUiSmallMarginBegin sapUiSmallMarginEnd sapUiSmallMarginBottom">
+                <SearchField id="idSearchField"
+                             placeholder="Rechercher un IDoc ou N° commande..."
+                             width="100%"
+                             search="onSearch"
+                             liveChange="onSearch" />
+            </Toolbar>
+
+            <!-- Tableau principal -->
+            <Table id="idIdocTable"
+                items="{idocModel>/IdocList}"
+                mode="MultiSelect"
+                includeItemInSelection="true"
+                noDataText="Aucun IDoc avec statut 53."
+                class="sapUiSmallMarginBegin sapUiSmallMarginEnd">
+
+                <headerToolbar>
+                    <Toolbar>
+                        <Title text="Liste des IDocs en Statut 53" level="H3" />
+                        <ToolbarSpacer />
+                        <!--<Button text="Envoyer par e-mail"
+                                icon="sap-icon://email"
+                                type="Emphasized"
+                                press="onSendEmail" /> -->
+                    </Toolbar>
+                </headerToolbar>
+
+                <columns>
+                    <Column width="15%">
+                        <Text text="Numéro IDoc" />
+                    </Column>
+                    <Column width="15%">
+                        <Text text="N° Commande" />
+                    </Column>
+                    <Column width="20%">
+                        <Text text="Type d'IDoc" />
+                    </Column>
+                    <Column width="15%">
+                        <Text text="Direction" />
+                    </Column>
+                    <Column width="15%">
+                        <Text text="Date création" />
+                    </Column>
+                    <Column width="20%" hAlign="Center">
+                        <Text text="Statut" />
+                    </Column>
+                    <Column width="10%" hAlign="Center">
+                        <Text text="Detailss" />
+                    </Column>
+                </columns>
+
+                <items>
+                    <ColumnListItem type="Active"
+                                    press="onItemPress">
+                        <cells>
+                            <ObjectIdentifier
+                                title="{idocModel>Idocnum}"
+                                titleActive="false" />
+
+                            <Text text="{idocModel>Ebeln}" />
+
+                            <ObjectStatus
+                                text="{idocModel>BasicTypes}"
+                                state="Information" />
+
+                            <HBox alignItems="Center">
+                                <core:Icon
+                                    src="{= ${idocModel>Direction} === 'Sortant'
+                                        ? 'sap-icon://outbox'
+                                        : 'sap-icon://inbox' }"
+                                    color="{= ${idocModel>Direction} === 'Sortant'
+                                        ? '#0070f2'
+                                        : '#e76500' }"
+                                    class="sapUiTinyMarginEnd" />
+                                <Text text="{idocModel>Direction}" />
+                            </HBox>
+
+                            <Text text="{idocModel>CreatedAt}" />
+
+                            <ObjectStatus
+                                text="53 – Succès"
+                                state="Success"
+                                icon="sap-icon://sys-enter-2" />
+
+                            <Button text="Détails"
+                                icon="sap-icon://detail-view"
+                                type="Transparent"
+                                press="onShowDetail" />
+                        </cells>
+                    </ColumnListItem>
+                </items>
+
+            </Table>
+
+        </content>
+
+        <!-- Footer avec bouton envoi -->
+        <footer>
+            <Toolbar>
+                <Text text="Sélectionnez un ou plusieurs IDocs pour envoyer le PDF par e-mail."
+                      class="sapUiSmallMarginBegin" />
+                <ToolbarSpacer />
+                <Button text="Envoyer par e-mail"
+                        icon="sap-icon://email"
+                        type="Emphasized"
+                        press="onSendEmail" />
+            </Toolbar>
+        </footer>
+
+    </Page>
+</mvc:View>

@@ -1,0 +1,229 @@
+<mvc:View controllerName="com.duhamel.project3.controller.MainView"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+
+    <Page id="page" title="Monitoring IDoc" showNavButton="false">
+
+        <headerContent>
+            <Button text="Voir IDocs en status 53"
+                    icon="sap-icon://list"
+                    press="onNavToIdocList" />
+        </headerContent>
+
+        <content>
+            <Wizard id="idocWizard"
+                    finishButtonText="Créer IDOC"
+                    complete="onCreateIDoc">
+
+                <!-- ÉTAPE 1 : Informations Header -->
+                <WizardStep id="stepHeader"
+                            title="Informations Header"
+                            icon="sap-icon://document"
+                            validated="true">
+
+                    <form:SimpleForm editable="true"
+                                     layout="ResponsiveGridLayout"
+                                     labelSpanL="3" labelSpanM="3"
+                                     columnsL="2" columnsM="2">
+                        <form:title>
+                            <core:Title text="Segment ZCDE_HEADER" />
+                        </form:title>
+
+                        <Label text="Société" required="true" />
+                        <Input id="idBukrs" value="{bukrs}"
+                               placeholder="ex: 1710"
+                               liveChange="onHeaderLiveChange" />
+
+                        <Label text="Fournisseur" required="true" />
+                        <Input id="idVendor" value="{vendor}"
+                               placeholder="ex: 17300002"
+                               liveChange="onHeaderLiveChange" />
+
+                        <Label text="Organisation Achats" required="true" />
+                        <Input id="idEkorg" value="{ekorg}"
+                               placeholder="ex: 1710"
+                               liveChange="onHeaderLiveChange" />
+
+                        <Label text="Groupe Achats" required="true" />
+                        <Input id="idEkgrp" value="{ekgrp}"
+                               placeholder="ex: 002"
+                               liveChange="onHeaderLiveChange" />
+
+                        <Label text="Type Document" required="true" />
+                        <Input id="idDoctype" value="{doctype}"
+                               placeholder="ex: NB"
+                               liveChange="onHeaderLiveChange" />
+
+                    </form:SimpleForm>
+                </WizardStep>
+
+                <!-- ÉTAPE 2 : Contrôle IDoc -->
+                <WizardStep id="stepControl"
+                            title="Contrôle IDoc"
+                            icon="sap-icon://shield"
+                            validated="true">
+
+                    <form:SimpleForm editable="true"
+                                     layout="ResponsiveGridLayout"
+                                     labelSpanL="3" labelSpanM="3"
+                                     columnsL="2" columnsM="2">
+                        <form:title>
+                            <core:Title text="Profil Partenaire" />
+                        </form:title>
+
+                        <Label text="Profil Partenaire" required="true" />
+                        <Input value="{to_control/parener_profiles}"
+                               placeholder="ex: SYSTEM_RMD" />
+
+                        <Label text="Type Partenaire" required="true" />
+                        <Select selectedKey="{to_control/partenr_type}">
+                            <items>
+                                <core:Item key=""   text="— Sélectionner —" />
+                                <core:Item key="LS" text="LS - Logical System" />
+                                <core:Item key="LI" text="LI - Vendor" />
+                                <core:Item key="KU" text="KU - Customer" />
+                            </items>
+                        </Select>
+
+                        <Label text="Port" required="true" />
+                        <Input value="{to_control/port}"
+                               placeholder="ex: SAPOUT" />
+
+                        <Label text="Direction" required="true" />
+                        <Select selectedKey="{to_control/direction}">
+                            <items>
+                                <core:Item key=""  text="— Sélectionner —" />
+                                <core:Item key="2" text="2 - Entrant" />
+                                <core:Item key="1" text="1 - Sortant" />
+                            </items>
+                        </Select>
+
+                    </form:SimpleForm>
+
+                    <form:SimpleForm editable="true"
+                                     layout="ResponsiveGridLayout"
+                                     labelSpanL="3" labelSpanM="3"
+                                     columnsL="2" columnsM="2">
+                        <form:title>
+                            <core:Title text="Segments et Types" />
+                        </form:title>
+
+                        <Label text="Segment En-tête" required="true" />
+                        <Input value="{to_control/segmentheader}"
+                               placeholder="ex: ZCDE_HEADER1_RMD" />
+
+                        <Label text="Segment Postes" required="true" />
+                        <Input value="{to_control/segmentitems}"
+                               placeholder="ex: ZCDE_ITEM1_RMD" />
+
+                        <Label text="Type Message" required="true" />
+                        <Input value="{to_control/message_types}"
+                               placeholder="ex: ZPORDC101_RMD" />
+
+                        <Label text="Type IDoc" required="true" />
+                        <Input value="{to_control/idoc_types}"
+                               placeholder="ex: ZPORDC1_RMD" />
+
+                    </form:SimpleForm>
+                </WizardStep>
+
+                <!-- ÉTAPE 3 : Informations Item -->
+                <WizardStep id="stepItem"
+                            title="Informations Item"
+                            icon="sap-icon://product"
+                            validated="true">
+
+                    <form:SimpleForm editable="true"
+                                     layout="ResponsiveGridLayout"
+                                     labelSpanL="3" labelSpanM="3">
+                        <form:title>
+                            <core:Title text="Segment ZCDE_ITEM" />
+                        </form:title>
+
+                        <Label text="Numéro de Poste" />
+                        <Input id="idPoste" value="{item/poste}"
+                               placeholder="ex: 00001" />
+
+                        <Label text="Article" />
+                        <Input id="idMaterial" value="{item/material}"
+                               placeholder="ex: TG0011" />
+
+                        <Label text="Division" />
+                        <Input id="idPlant" value="{item/plant}"
+                               placeholder="ex: 1710" />
+
+                        <Label text="Quantité Commandée" />
+                        <Input id="idQuantity" value="{item/quantity}"
+                               placeholder="ex: 50" />
+
+                    </form:SimpleForm>
+
+                    <!-- Résumé avant création -->
+                    <Panel headerText="Résumé avant création"
+                           expandable="true" expanded="true"
+                           class="sapUiSmallMarginTop">
+                        <content>
+                            <form:SimpleForm editable="false"
+                                             layout="ResponsiveGridLayout"
+                                             labelSpanL="3" labelSpanM="3"
+                                             columnsL="2" columnsM="2">
+
+                                <Label text="Société" />
+                                <Text text="{bukrs}" />
+
+                                <Label text="Fournisseur" />
+                                <Text text="{vendor}" />
+
+                                <Label text="Org. Achats" />
+                                <Text text="{ekorg}" />
+
+                                <Label text="Groupe Achats" />
+                                <Text text="{ekgrp}" />
+
+                                <Label text="Type Document" />
+                                <Text text="{doctype}" />
+
+                                <Label text="Profil Partenaire" />
+                                <Text text="{to_control/parener_profiles}" />
+
+                                <Label text="Type Partenaire" />
+                                <Text text="{to_control/partenr_type}" />
+
+                                <Label text="Type Message" />
+                                <Text text="{to_control/message_types}" />
+
+                                <Label text="Type IDoc" />
+                                <Text text="{to_control/idoc_types}" />
+
+                                <Label text="Article" />
+                                <Text text="{item/material}" />
+
+                                <Label text="Division" />
+                                <Text text="{item/plant}" />
+
+                                <Label text="Quantité" />
+                                <Text text="{item/quantity}" />
+
+                            </form:SimpleForm>
+                        </content>
+                    </Panel>
+
+                </WizardStep>
+
+            </Wizard>
+        </content>
+
+        <footer>
+            <Toolbar>
+                <ToolbarSpacer />
+                <Button text="Réinitialiser"
+                        icon="sap-icon://refresh"
+                        press="onReset" />
+            </Toolbar>
+        </footer>
+
+    </Page>
+</mvc:View>

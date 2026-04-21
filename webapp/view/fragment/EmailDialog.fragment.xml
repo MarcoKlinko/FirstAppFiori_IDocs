@@ -1,0 +1,46 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Dialog id="idEmailDialog"
+            title="Envoyer par e-mail"
+            contentWidth="420px"
+            busy="{emailModel>/busy}">
+
+        <content>
+            <VBox id="id" class="sapUiMediumMargin">
+
+                <!-- IDocs sélectionnés -->
+                <Label id="idIdocs" text="IDocs sélectionnés :" class="sapUiTinyMarginBottom"/>
+                <Text id="idText" text="{emailModel>/selectedIdocsText}"
+                      class="sapUiSmallMarginBottom"/>
+
+                <core:HTML id="idCore" content="&lt;hr style='border:none; border-top:1px solid #e0e0e0; margin: 8px 0'/&gt;"/>
+
+                <!-- Champ e-mail -->
+                <Label id="idLabel" text="Adresse e-mail" required="true"
+                       class="sapUiTinyMarginTop sapUiTinyMarginBottom"/>
+                <Input id="idEmailInput"
+                       value="{emailModel>/emailAddress}"
+                       placeholder="exemple@domaine.com"
+                       type="Email"
+                       width="100%"
+                       valueState="{= ${emailModel>/emailError} ? 'Error' : 'None' }"
+                       valueStateText="Veuillez entrer une adresse e-mail valide."
+                       liveChange="onEmailLiveChange" />
+
+            </VBox>
+        </content>
+
+        <buttons>
+            <Button id="idButton" text="Envoyer"
+                    type="Emphasized"
+                    icon="sap-icon://email"
+                    press="onConfirmSendEmail" />
+            <Button id="id1Button" text="Annuler"
+                    press="onCancelEmail" />
+        </buttons>
+
+    </Dialog>
+
+</core:FragmentDefinition>

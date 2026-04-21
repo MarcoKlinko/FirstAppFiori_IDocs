@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:sap="http://www.sap.com/Protocols/SAPData">
+    <edmx:DataServices m:DataServiceVersion="2.0">
+        <Schema Namespace="ZGW_ODATA_F_SRV" xml:lang="en" sap:schema-version="1" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+            <EntityType Name="HEADER_PO" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Ebeln"/>
+                </Key>
+                <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="35" sap:unicode="false" sap:label="CHAR35" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Ebeln" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Purchasing Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Bukrs" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Company Code" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Vendor" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Supplier" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Ekorg" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Purchasing Org." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Ekgrp" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Purch. Group" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Doctype" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Order Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <NavigationProperty Name="To_ManageEmail" Relationship="ZGW_ODATA_F_SRV.HeaderToManageEmail" FromRole="FromRole_HeaderToManageEmail" ToRole="ToRole_HeaderToManageEmail"/>
+                <NavigationProperty Name="To_Control" Relationship="ZGW_ODATA_F_SRV.PoHeaderToControl" FromRole="FromRole_PoHeaderToControl" ToRole="ToRole_PoHeaderToControl"/>
+                <NavigationProperty Name="To_Item" Relationship="ZGW_ODATA_F_SRV.PoHeaderToItem" FromRole="FromRole_PoHeaderToItem" ToRole="ToRole_PoHeaderToItem"/>
+            </EntityType>
+            <EntityType Name="ITEM_PO" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Ebeln"/>
+                    <PropertyRef Name="Ebelp"/>
+                </Key>
+                <Property Name="Ebeln" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Purchasing Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Name" Type="Edm.String" Nullable="false" MaxLength="35" sap:unicode="false" sap:label="CHAR35" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Ebelp" Type="Edm.String" Nullable="false" MaxLength="5" sap:unicode="false" sap:label="Item" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Age" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Character Field with Length 10" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Matnr" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Material" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Adresse" Type="Edm.String" Nullable="false" MaxLength="40" sap:unicode="false" sap:label="Char" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Ewerk" Type="Edm.String" Nullable="false" MaxLength="4" sap:unicode="false" sap:label="Plant" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Bstmg" Type="Edm.Decimal" Nullable="false" Precision="13" Scale="3" sap:unicode="false" sap:unit="Meins" sap:label="PO Quantity" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Meins" Type="Edm.String" Nullable="false" MaxLength="3" sap:unicode="false" sap:label="Base Unit" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false" sap:semantics="unit-of-measure"/>
+            </EntityType>
+            <EntityType Name="RESULT_IDOC" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Idocnum"/>
+                </Key>
+                <Property Name="Idocnum" Type="Edm.String" Nullable="false" MaxLength="20" sap:unicode="false" sap:label="Document number" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ReceiverProfile" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Receiver" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Email" Type="Edm.String" Nullable="false" MaxLength="38" sap:unicode="false" sap:label="email" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Ebeln" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Purchasing Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="ReceiverType" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Partner Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="StateEmail" Type="Edm.String" Nullable="false" MaxLength="38" sap:unicode="false" sap:label="email" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="CreatedAt" Type="Edm.DateTime" Nullable="false" Precision="7" sap:unicode="false" sap:label="Creation date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Direction" Type="Edm.String" Nullable="false" MaxLength="1" sap:unicode="false" sap:label="Fastpath" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="PartenerProfilesSender" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="/" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="PartenerType" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Partner type/number" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Status" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="IDoc Status" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="BasicTypes" Type="Edm.String" Nullable="false" MaxLength="30" sap:unicode="false" sap:label="Basic type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <NavigationProperty Name="To_email" Relationship="ZGW_ODATA_F_SRV.ResultIdocToManageEmail" FromRole="FromRole_ResultIdocToManageEmail" ToRole="ToRole_ResultIdocToManageEmail"/>
+            </EntityType>
+            <EntityType Name="CONTROL_IDOC" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Ebeln"/>
+                </Key>
+                <Property Name="Ebeln" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Purchasing Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="PartenerProfiles" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Sender" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="PartenrType" Type="Edm.String" Nullable="false" MaxLength="2" sap:unicode="false" sap:label="Sender type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Port" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Sender port" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Segmentheader" Type="Edm.String" Nullable="false" MaxLength="30" sap:unicode="false" sap:label="Segment name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Segmentitems" Type="Edm.String" Nullable="false" MaxLength="30" sap:unicode="false" sap:label="Segment name" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="MessageTypes" Type="Edm.String" Nullable="false" MaxLength="30" sap:unicode="false" sap:label="Message Type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="IdocTypes" Type="Edm.String" Nullable="false" MaxLength="30" sap:unicode="false" sap:label="Basic type" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Direction" Type="Edm.String" Nullable="false" MaxLength="1" sap:unicode="false" sap:label="Direction" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="SEND_PO" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Ebeln"/>
+                </Key>
+                <Property Name="Docnum" Type="Edm.String" Nullable="false" MaxLength="16" sap:unicode="false" sap:label="IDoc number" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Ebeln" Type="Edm.String" Nullable="false" MaxLength="10" sap:unicode="false" sap:label="Purchasing Doc." sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="CreatedAt" Type="Edm.DateTime" Nullable="false" Precision="7" sap:unicode="false" sap:label="Creation date" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <EntityType Name="MANAGE_EMAIL" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="Ebeln"/>
+                </Key>
+                <Property Name="Ebeln" Type="Edm.String" Nullable="false" MaxLength="50" sap:unicode="false" sap:label="Parameter 2" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="State" Type="Edm.Boolean" Nullable="false" sap:unicode="false" sap:label="state email" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Email" Type="Edm.String" Nullable="false" MaxLength="38" sap:unicode="false" sap:label="email" sap:creatable="false" sap:updatable="false" sap:sortable="false" sap:filterable="false"/>
+            </EntityType>
+            <Association Name="PoHeaderToControl" sap:content-version="1">
+                <End Type="ZGW_ODATA_F_SRV.HEADER_PO" Multiplicity="1" Role="FromRole_PoHeaderToControl"/>
+                <End Type="ZGW_ODATA_F_SRV.CONTROL_IDOC" Multiplicity="1" Role="ToRole_PoHeaderToControl"/>
+                <ReferentialConstraint>
+                    <Principal Role="FromRole_PoHeaderToControl">
+                        <PropertyRef Name="Ebeln"/>
+                    </Principal>
+                    <Dependent Role="ToRole_PoHeaderToControl">
+                        <PropertyRef Name="Ebeln"/>
+                    </Dependent>
+                </ReferentialConstraint>
+            </Association>
+            <Association Name="HeaderToManageEmail" sap:content-version="1">
+                <End Type="ZGW_ODATA_F_SRV.HEADER_PO" Multiplicity="1" Role="FromRole_HeaderToManageEmail"/>
+                <End Type="ZGW_ODATA_F_SRV.MANAGE_EMAIL" Multiplicity="1" Role="ToRole_HeaderToManageEmail"/>
+                <ReferentialConstraint>
+                    <Principal Role="FromRole_HeaderToManageEmail">
+                        <PropertyRef Name="Ebeln"/>
+                    </Principal>
+                    <Dependent Role="ToRole_HeaderToManageEmail">
+                        <PropertyRef Name="Ebeln"/>
+                    </Dependent>
+                </ReferentialConstraint>
+            </Association>
+            <Association Name="PoHeaderToItem" sap:content-version="1">
+                <End Type="ZGW_ODATA_F_SRV.HEADER_PO" Multiplicity="1" Role="FromRole_PoHeaderToItem"/>
+                <End Type="ZGW_ODATA_F_SRV.ITEM_PO" Multiplicity="*" Role="ToRole_PoHeaderToItem"/>
+                <ReferentialConstraint>
+                    <Principal Role="FromRole_PoHeaderToItem">
+                        <PropertyRef Name="Ebeln"/>
+                    </Principal>
+                    <Dependent Role="ToRole_PoHeaderToItem">
+                        <PropertyRef Name="Ebeln"/>
+                    </Dependent>
+                </ReferentialConstraint>
+            </Association>
+            <Association Name="ResultIdocToManageEmail" sap:content-version="1">
+                <End Type="ZGW_ODATA_F_SRV.RESULT_IDOC" Multiplicity="1" Role="FromRole_ResultIdocToManageEmail"/>
+                <End Type="ZGW_ODATA_F_SRV.MANAGE_EMAIL" Multiplicity="1" Role="ToRole_ResultIdocToManageEmail"/>
+                <ReferentialConstraint>
+                    <Principal Role="FromRole_ResultIdocToManageEmail">
+                        <PropertyRef Name="Idocnum"/>
+                    </Principal>
+                    <Dependent Role="ToRole_ResultIdocToManageEmail">
+                        <PropertyRef Name="Ebeln"/>
+                    </Dependent>
+                </ReferentialConstraint>
+            </Association>
+            <EntityContainer Name="ZGW_ODATA_F_SRV_Entities" m:IsDefaultEntityContainer="true" sap:supported-formats="atom json xlsx">
+                <EntitySet Name="HEADER_POSet" EntityType="ZGW_ODATA_F_SRV.HEADER_PO" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                <EntitySet Name="ITEM_POSet" EntityType="ZGW_ODATA_F_SRV.ITEM_PO" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                <EntitySet Name="RESULT_IDOCSet" EntityType="ZGW_ODATA_F_SRV.RESULT_IDOC" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                <EntitySet Name="CONTROL_IDOCSet" EntityType="ZGW_ODATA_F_SRV.CONTROL_IDOC" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                <EntitySet Name="SEND_POSet" EntityType="ZGW_ODATA_F_SRV.SEND_PO" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                <EntitySet Name="MANAGE_EMAILSet" EntityType="ZGW_ODATA_F_SRV.MANAGE_EMAIL" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:pageable="false" sap:content-version="1"/>
+                <AssociationSet Name="PoHeaderToControlSet" Association="ZGW_ODATA_F_SRV.PoHeaderToControl" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+                    <End EntitySet="HEADER_POSet" Role="FromRole_PoHeaderToControl"/>
+                    <End EntitySet="CONTROL_IDOCSet" Role="ToRole_PoHeaderToControl"/>
+                </AssociationSet>
+                <AssociationSet Name="ResultIdocToManageEmailSet" Association="ZGW_ODATA_F_SRV.ResultIdocToManageEmail" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+                    <End EntitySet="RESULT_IDOCSet" Role="FromRole_ResultIdocToManageEmail"/>
+                    <End EntitySet="MANAGE_EMAILSet" Role="ToRole_ResultIdocToManageEmail"/>
+                </AssociationSet>
+                <AssociationSet Name="HeaderToManageEmailSet" Association="ZGW_ODATA_F_SRV.HeaderToManageEmail" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+                    <End EntitySet="HEADER_POSet" Role="FromRole_HeaderToManageEmail"/>
+                    <End EntitySet="MANAGE_EMAILSet" Role="ToRole_HeaderToManageEmail"/>
+                </AssociationSet>
+                <AssociationSet Name="PoHeaderToItemSet" Association="ZGW_ODATA_F_SRV.PoHeaderToItem" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1">
+                    <End EntitySet="HEADER_POSet" Role="FromRole_PoHeaderToItem"/>
+                    <End EntitySet="ITEM_POSet" Role="ToRole_PoHeaderToItem"/>
+                </AssociationSet>
+            </EntityContainer>
+            <Annotation Term="Core.SchemaVersion" String="1.0.0" xmlns="http://docs.oasis-open.org/odata/ns/edm"/>
+            <atom:link rel="self" href="http://cloud9.way2erp.us:8700/sap/opu/odata/sap/ZGW_ODATA_F_SRV/$metadata" xmlns:atom="http://www.w3.org/2005/Atom"/>
+            <atom:link rel="latest-version" href="http://cloud9.way2erp.us:8700/sap/opu/odata/sap/ZGW_ODATA_F_SRV/$metadata" xmlns:atom="http://www.w3.org/2005/Atom"/>
+        </Schema>
+    </edmx:DataServices>
+</edmx:Edmx>
