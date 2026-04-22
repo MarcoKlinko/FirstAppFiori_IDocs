@@ -63,11 +63,9 @@ sap.ui.define([
             var oStep   = this.byId("stepHeader");
 
             if (oWizard && oStep) {
-                if (bValid) {
-                    oWizard.validateStep(oStep);
-                } else {
-                    oWizard.invalidateStep(oStep);
-                }
+                // Le bouton "Suivant" reste toujours accessible
+                // Valider l'étape par défaut pour ne pas bloquer la navigation
+                oWizard.validateStep(oStep);
             }
         },
 

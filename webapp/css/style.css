@@ -1,1 +1,166 @@
+/* Custom styles for Fiori app responsive design */
+
+/* ====================== RESPONSIVE LAYOUT ====================== */
+
+/* Responsive margins and spacing */
+.sapUiResponsiveMargin {
+    margin: 1rem;
+}
+
+/* Form layout on mobile */
+@media (max-width: 600px) {
+    .sapMSimpleForm {
+        width: 100%;
+    }
+    
+    .sapUiForm-SimpleFormResponsiveGridLayout {
+        padding: 0.5rem;
+    }
+}
+
+/* ====================== IdocList RESPONSIVE STYLES ====================== */
+
+/* KPI Tiles - Responsive layout on mobile */
+@media (max-width: 600px) {
+    .sapUiSmallMargin .sapUiTile {
+        width: 48%;
+        display: inline-block;
+        vertical-align: top;
+        margin-bottom: 0.5rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    .sapUiSmallMargin .sapUiTile {
+        width: 48%;
+        display: inline-block;
+        vertical-align: top;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Mobile card styling */
+.sapUiResponsiveMargin .sapMObjCard {
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 1rem;
+    background-color: #fafafa;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.2s ease;
+}
+
+.sapUiResponsiveMargin .sapMObjCard:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+}
+
+/* Direction icons styling */
+.sapMHBox .sapUiIcon {
+    font-size: 1.25rem;
+    vertical-align: middle;
+}
+
+/* Table collapsible columns */
+@media (max-width: 768px) {
+    .sapMTable {
+        font-size: 0.9rem;
+    }
+    
+    .sapMTableCell {
+        padding: 0.5rem;
+    }
+}
+
+/* Panel responsiveness */
+.sapMPanel {
+    margin-bottom: 1rem;
+}
+
+/* Footer toolbar on mobile */
+@media (max-width: 600px) {
+    .sapMFooter {
+        padding: 0.5rem;
+    }
+    
+    .sapMFooter .sapMTB {
+        flex-wrap: wrap;
+    }
+    
+    .sapMFooter .sapMText {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* ====================== MainView WIZARD STYLES ====================== */
+
+/* Wizard responsive adjustments */
+@media (max-width: 768px) {
+    .sapMWizard {
+        width: 100%;
+    }
+    
+    .sapMWizardStep {
+        padding: 1rem 0.5rem;
+    }
+}
+
+/* Input with button styling */
+.sapMHBox .sapMInput {
+    margin-right: 0.5rem;
+}
+
+.sapMHBox .sapMButton.sapMButtonTransparent {
+    min-width: auto;
+    padding: 0 0.5rem;
+}
+
+/* Items table mobile view */
+@media (max-width: 600px) {
+    .sapMTable {
+        font-size: 0.85rem;
+    }
+    
+    .sapMTable .sapMTableCell {
+        padding: 0.25rem;
+    }
+    
+    .sapMTable .sapMText {
+        display: inline-block;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+/* Value help button styling */
+.sapMButton[icon*="sys-find"] {
+    min-width: auto !important;
+    padding: 0 !important;
+}
+
+/* Mobile form layout */
+@media (max-width: 600px) {
+    .sapUiFormRowContainer {
+        padding: 0 !important;
+    }
+    
+    .sapUiFormLabel {
+        font-size: 0.875rem;
+    }
+}
+
+/* Card list item styling */
+.sapMList .sapMCLI {
+    background-color: #fafafa;
+    border: 1px solid #e0e0e0;
+    margin-bottom: 0.5rem;
+    border-radius: 4px;
+}
+
+.sapMList .sapMCLI:hover {
+    background-color: #f5f5f5;
+}
+
 /* Enter your custom styles here */

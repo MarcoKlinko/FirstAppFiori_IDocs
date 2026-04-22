@@ -2,6 +2,7 @@
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
     xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form"
     displayBlock="true">
 
     <Page id="idIdocListPage"
@@ -26,34 +27,129 @@
                             tooltip="Rafraîchir"
                             press="onRefresh"
                             type="Transparent" />
+                    <Button icon="sap-icon://download"
+                            tooltip="Exporter en Excel"
+                            press="onExportToExcel"
+                            type="Transparent" />
+                    <Button icon="sap-icon://settings"
+                            tooltip="Paramètres des colonnes"
+                            press="onOpenColumnSettings"
+                            type="Transparent" />
                 </contentRight>
             </Bar>
         </customHeader>
 
         <content>
 
-            <!-- Bandeau statistiques -->
-            <HBox justifyContent="SpaceBetween"
-                  class="sapUiSmallMargin sapUiSmallMarginBottom">
+            <!-- Bandeau statistiques avec KPI tiles -->
+            <HBox justifyContent="SpaceAround"
+                  class="sapUiSmallMargin sapUiSmallMarginBottom"
+                  wrap="Wrap">
 
                 <GenericTile class="sapUiTinyMarginEnd"
-                             header="IDocs statut 53"
-                             subheader="Application posted"
-                             press="onRefresh"
-                             frameType="TwoByOne">
+                             header="Total IDocs"
+                             subheader="Tous les IDocs"
+                             frameType="TwoByOne"
+                             width="200px">
                     <tileContent>
                         <TileContent>
                             <content>
                                 <NumericContent
-                                    value="{= ${idocModel>/IdocList}.length }"
-                                    icon="sap-icon://document-text"
+                                    value="{idocModel>/statistics/total}"
+                                    icon="sap-icon://documents"
+                                    valueColor="Neutral" />
+                            </content>
+                        </TileContent>
+                    </tileContent>
+                </GenericTile>
+
+                <GenericTile class="sapUiTinyMarginEnd"
+                             header="En Succès"
+                             subheader="Statut 53"
+                             frameType="TwoByOne"
+                             width="200px">
+                    <tileContent>
+                        <TileContent>
+                            <content>
+                                <NumericContent
+                                    value="{idocModel>/statistics/success}"
+                                    icon="sap-icon://sys-enter-2"
                                     valueColor="Good" />
                             </content>
                         </TileContent>
                     </tileContent>
                 </GenericTile>
 
+                
+
+                <GenericTile class="sapUiTinyMarginEnd"
+                             header="Erreurs"
+                             subheader="En Erreur"
+                             frameType="TwoByOne"
+                             width="200px">
+                    <tileContent>
+                        <TileContent>
+                            <content>
+                                <NumericContent
+                                    value="{idocModel>/statistics/error}"
+                                    icon="sap-icon://error"
+                                    valueColor="Error" />
+                            </content>
+                        </TileContent>
+                    </tileContent>
+                </GenericTile>
+
             </HBox>
+
+            <!-- Timestamp de la dernière actualisation -->
+            <VBox class="sapUiSmallMarginBegin sapUiSmallMarginEnd sapUiTinyMarginBottom">
+                <Text text="Dernière actualisation: {= ${idocModel>/lastRefresh}.toLocaleTimeString('fr-FR') }"
+                      class="sapUiSmallMarginBottom"
+                      textAlign="End" />
+            </VBox>
+
+           
+
+            <!-- Panneau de filtres avancés (réduit par défaut) -->
+            <Panel expandable="true"
+                   expanded="false"
+                   headerText="Filtres Avancés"
+                   class="sapUiSmallMarginBegin sapUiSmallMarginEnd sapUiSmallMarginBottom">
+
+                <VBox spacing="1rem">
+
+                    <!-- Date Range Filters -->
+                    <HBox spacing="1rem" wrap="Wrap">
+                        <DatePicker id="idFromDate"
+                                    placeholder="Date début"
+                                    change="onDateRangeFilterChange"
+                                    width="{= ${device>/system/phone} ? '100%' : '200px' }" />
+                        <DatePicker id="idToDate"
+                                    placeholder="Date fin"
+                                    change="onDateRangeFilterChange"
+                                    width="{= ${device>/system/phone} ? '100%' : '200px' }" />
+                    </HBox>
+
+                    <!-- Direction Filter -->
+                    <Select id="idDirectionSelect"
+                            items="{path: 'idocModel>/directions', templateShareable: false}"
+                            selectedKey="{idocModel>/filters/direction}"
+                            change="onDirectionFilterChange"
+                            width="{= ${device>/system/phone} ? '100%' : 'auto' }">
+                        <core:Item key="" text="Toutes les directions" />
+                        <core:Item key="Entrant" text="Entrant" />
+                        <core:Item key="Sortant" text="Sortant" />
+                    </Select>
+
+                    <!-- Type Filter -->
+                    <SearchField id="idTypeSearch"
+                                 placeholder="Filtrer par type d'IDoc..."
+                                 liveChange="onTypeFilterChange"
+                                 width="100%" />
+
+                </VBox>
+
+            </Panel>
 
             <!-- Barre de recherche -->
             <Toolbar class="sapUiSmallMarginBegin sapUiSmallMarginEnd sapUiSmallMarginBottom">
@@ -64,46 +160,43 @@
                              liveChange="onSearch" />
             </Toolbar>
 
-            <!-- Tableau principal -->
+            <!-- Table View - Desktop (visible on medium/large screens) -->
             <Table id="idIdocTable"
                 items="{idocModel>/IdocList}"
                 mode="MultiSelect"
                 includeItemInSelection="true"
                 noDataText="Aucun IDoc avec statut 53."
-                class="sapUiSmallMarginBegin sapUiSmallMarginEnd">
+                class="sapUiSmallMarginBegin sapUiSmallMarginEnd sapUiResponsiveMargin"
+                visible="{= ${device>/system/phone} ? false : true }">
 
                 <headerToolbar>
                     <Toolbar>
                         <Title text="Liste des IDocs en Statut 53" level="H3" />
                         <ToolbarSpacer />
-                        <!--<Button text="Envoyer par e-mail"
-                                icon="sap-icon://email"
-                                type="Emphasized"
-                                press="onSendEmail" /> -->
                     </Toolbar>
                 </headerToolbar>
 
                 <columns>
-                    <Column width="15%">
+                    <Column width="12%" visible="{idocModel>/columnVisibility/idocNum}" demandPopin="true" popinDisplay="Inline">
                         <Text text="Numéro IDoc" />
                     </Column>
-                    <Column width="15%">
+                    <Column width="12%" visible="{idocModel>/columnVisibility/ebeln}" demandPopin="true" popinDisplay="Inline">
                         <Text text="N° Commande" />
                     </Column>
-                    <Column width="20%">
+                    <Column width="15%" visible="{idocModel>/columnVisibility/type}" demandPopin="true" popinDisplay="Inline">
                         <Text text="Type d'IDoc" />
                     </Column>
-                    <Column width="15%">
+                    <Column width="12%" visible="{idocModel>/columnVisibility/direction}" demandPopin="true" popinDisplay="Inline">
                         <Text text="Direction" />
                     </Column>
-                    <Column width="15%">
+                    <Column width="12%" visible="{idocModel>/columnVisibility/createdAt}" demandPopin="true" popinDisplay="Inline">
                         <Text text="Date création" />
                     </Column>
-                    <Column width="20%" hAlign="Center">
+                    <Column width="15%" hAlign="Center" visible="{idocModel>/columnVisibility/status}" demandPopin="true" popinDisplay="Inline">
                         <Text text="Statut" />
                     </Column>
                     <Column width="10%" hAlign="Center">
-                        <Text text="Detailss" />
+                        <Text text="Détails" />
                     </Column>
                 </columns>
 
@@ -113,15 +206,18 @@
                         <cells>
                             <ObjectIdentifier
                                 title="{idocModel>Idocnum}"
-                                titleActive="false" />
+                                titleActive="false" 
+                                visible="{idocModel>/columnVisibility/idocNum}" />
 
-                            <Text text="{idocModel>Ebeln}" />
+                            <Text text="{idocModel>Ebeln}" 
+                                  visible="{idocModel>/columnVisibility/ebeln}" />
 
                             <ObjectStatus
                                 text="{idocModel>BasicTypes}"
-                                state="Information" />
+                                state="Information" 
+                                visible="{idocModel>/columnVisibility/type}" />
 
-                            <HBox alignItems="Center">
+                            <HBox alignItems="Center" visible="{idocModel>/columnVisibility/direction}">
                                 <core:Icon
                                     src="{= ${idocModel>Direction} === 'Sortant'
                                         ? 'sap-icon://outbox'
@@ -133,12 +229,14 @@
                                 <Text text="{idocModel>Direction}" />
                             </HBox>
 
-                            <Text text="{idocModel>CreatedAt}" />
+                            <Text text="{idocModel>CreatedAt}" 
+                                  visible="{idocModel>/columnVisibility/createdAt}" />
 
                             <ObjectStatus
                                 text="53 – Succès"
                                 state="Success"
-                                icon="sap-icon://sys-enter-2" />
+                                icon="sap-icon://sys-enter-2" 
+                                visible="{idocModel>/columnVisibility/status}" />
 
                             <Button text="Détails"
                                 icon="sap-icon://detail-view"
@@ -150,13 +248,78 @@
 
             </Table>
 
+            <!-- Card View - Mobile (visible on small screens) -->
+            <List id="idIdocCardList"
+                  items="{idocModel>/IdocList}"
+                  visible="{= ${device>/system/phone} ? true : false }"
+                  class="sapUiSmallMarginBegin sapUiSmallMarginEnd sapUiResponsiveMargin"
+                  mode="MultiSelect">
+                
+                <CustomListItem type="Active" press="onItemPress" class="sapUiSmallMarginBottom">
+                    <VBox class="sapUiSmallMargin">
+                        <HBox spacing="1rem" class="sapUiSmallMarginBottom">
+                            <VBox>
+                                <Label text="N° IDoc" design="Bold" />
+                                <Text text="{idocModel>Idocnum}" />
+                            </VBox>
+                            <VBox>
+                                <Label text="N° Commande" design="Bold" />
+                                <Text text="{idocModel>Ebeln}" />
+                            </VBox>
+                        </HBox>
+                        
+                        <HBox spacing="1rem" class="sapUiSmallMarginBottom">
+                            <VBox>
+                                <Label text="Type" design="Bold" />
+                                <Text text="{idocModel>BasicTypes}" />
+                            </VBox>
+                            <VBox>
+                                <Label text="Direction" design="Bold" />
+                                <HBox spacing="0.5rem">
+                                    <core:Icon
+                                        src="{= ${idocModel>Direction} === 'Sortant'
+                                            ? 'sap-icon://outbox'
+                                            : 'sap-icon://inbox' }"
+                                        color="{= ${idocModel>Direction} === 'Sortant'
+                                            ? '#0070f2'
+                                            : '#e76500' }" />
+                                    <Text text="{idocModel>Direction}" />
+                                </HBox>
+                            </VBox>
+                        </HBox>
+                        
+                        <HBox spacing="1rem">
+                            <VBox>
+                                <Label text="Date" design="Bold" />
+                                <Text text="{idocModel>CreatedAt}" />
+                            </VBox>
+                            <VBox>
+                                <Label text="Statut" design="Bold" />
+                                <ObjectStatus
+                                    text="53 – Succès"
+                                    state="Success"
+                                    icon="sap-icon://sys-enter-2" />
+                            </VBox>
+                        </HBox>
+                        
+                        <HBox class="sapUiMediumMarginTop">
+                            <Button text="Détails"
+                                    icon="sap-icon://detail-view"
+                                    type="Emphasized"
+                                    press="onShowDetail" />
+                        </HBox>
+                    </VBox>
+                </CustomListItem>
+            </List>
+
         </content>
 
         <!-- Footer avec bouton envoi -->
         <footer>
-            <Toolbar>
+            <Toolbar class="sapUiResponsiveMargin">
                 <Text text="Sélectionnez un ou plusieurs IDocs pour envoyer le PDF par e-mail."
-                      class="sapUiSmallMarginBegin" />
+                      class="sapUiSmallMarginBegin"
+                      wrapping="true" />
                 <ToolbarSpacer />
                 <Button text="Envoyer par e-mail"
                         icon="sap-icon://email"

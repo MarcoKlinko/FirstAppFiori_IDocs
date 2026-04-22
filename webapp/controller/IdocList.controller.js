@@ -3,14 +3,46 @@ sap.ui.define([
     "sap/ui/model/json/JSONModel",
     "sap/m/MessageToast",
     "sap/m/MessageBox",
-    "sap/ui/core/Fragment"
-], function (Controller, JSONModel, MessageToast, MessageBox, Fragment) {
+    "sap/ui/core/Fragment",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator",
+    "sap/ui/model/Sorter",
+    "sap/ui/Device"
+], function (Controller, JSONModel, MessageToast, MessageBox, Fragment, Filter, FilterOperator, Sorter, Device) {
     "use strict";
 
     return Controller.extend("com.duhamel.project3.controller.IdocList", {
 
         onInit: function () {
-            var oModel = new JSONModel({ IdocList: [], busy: true });
+            // Device Model for responsive behavior
+            var oDeviceModel = new JSONModel(Device);
+            this.getView().setModel(oDeviceModel, "device");
+
+            var oModel = new JSONModel({ 
+                IdocList: [], 
+                busy: true,
+                lastRefresh: new Date(),
+                columnVisibility: {
+                    idocNum: true,
+                    ebeln: true,
+                    type: true,
+                    direction: true,
+                    createdAt: true,
+                    status: true
+                },
+                statistics: {
+                    total: 0,
+                    success: 0,
+                    pending: 0,
+                    error: 0
+                },
+                filters: {
+                    dateFrom: null,
+                    dateTo: null,
+                    direction: "",
+                    type: ""
+                }
+            });
             this.getView().setModel(oModel, "idocModel");
 
             // Modèle pour le dialog e-mail
@@ -90,6 +122,9 @@ sap.ui.define([
                     console.log("Liste finale:", aIdocs);
 
                     oViewModel.setProperty("/IdocList", aIdocs);
+                    oViewModel.setProperty("/lastRefresh", new Date());
+                    this._calculateStatistics(aIdocs);
+                    this._applyFiltersAndSort();
                     oViewModel.setProperty("/busy", false);
                 }.bind(this),
                 error: function (oError) {
@@ -98,6 +133,236 @@ sap.ui.define([
                     console.error(oError);
                 }
             });
+        },
+
+        // ====================== CALCULATE STATISTICS ======================
+        _calculateStatistics: function (aIdocs) {
+            var oViewModel = this.getView().getModel("idocModel");
+            var oStats = {
+                total: aIdocs.length,
+                success: aIdocs.filter(function(item) { return item.Status === "53"; }).length,
+                pending: 0,
+                error: 0
+            };
+            oViewModel.setProperty("/statistics", oStats);
+        },
+
+        // ====================== APPLY FILTERS AND SORT ======================
+        _applyFiltersAndSort: function () {
+            var oTable = this.getView().byId("idIdocTable");
+            if (!oTable) return;
+
+            var oBinding = oTable.getBinding("items");
+            if (!oBinding) return;
+
+            var aFilters = this._buildFiltersArray();
+            oBinding.filter(aFilters);
+
+            var aSorters = [new Sorter("CreatedAt", true)]; // Sort by date descending
+            oBinding.sort(aSorters);
+        },
+
+        // ====================== BUILD FILTERS ARRAY ======================
+        _buildFiltersArray: function () {
+            var oViewModel = this.getView().getModel("idocModel");
+            var oFilters = oViewModel.getProperty("/filters");
+            var aFilters = [];
+
+            if (oFilters.direction) {
+                aFilters.push(new Filter("Direction", FilterOperator.EQ, oFilters.direction));
+            }
+
+            if (oFilters.type) {
+                aFilters.push(new Filter("BasicTypes", FilterOperator.Contains, oFilters.type));
+            }
+
+            return aFilters;
+        },
+
+        // ====================== DATE RANGE FILTER ======================
+        onDateRangeFilterChange: function (oEvent) {
+            var oViewModel = this.getView().getModel("idocModel");
+            var sId = oEvent.getSource().getId();
+            var dDate = oEvent.getParameter("value");
+
+            if (sId.includes("FromDate")) {
+                oViewModel.setProperty("/filters/dateFrom", dDate);
+            } else {
+                oViewModel.setProperty("/filters/dateTo", dDate);
+            }
+
+            this._applyFiltersAndSort();
+        },
+
+        // ====================== DIRECTION FILTER ======================
+        onDirectionFilterChange: function (oEvent) {
+            var oViewModel = this.getView().getModel("idocModel");
+            var sDirection = oEvent.getParameter("selectedKey");
+            oViewModel.setProperty("/filters/direction", sDirection);
+            this._applyFiltersAndSort();
+        },
+
+        // ====================== TYPE FILTER ======================
+        onTypeFilterChange: function (oEvent) {
+            var oViewModel = this.getView().getModel("idocModel");
+            var sType = oEvent.getParameter("value");
+            oViewModel.setProperty("/filters/type", sType);
+            this._applyFiltersAndSort();
+        },
+
+        // ====================== QUICK STATUS FILTERS ======================
+        onQuickFilterPress: function (oEvent) {
+            var sFilter = oEvent.getSource().data("filter");
+            var oViewModel = this.getView().getModel("idocModel");
+            var oFilters = oViewModel.getProperty("/filters");
+
+            // Reset all filters if clicking the same button
+            if (oFilters.activeQuickFilter === sFilter) {
+                oViewModel.setProperty("/filters", {
+                    dateFrom: null,
+                    dateTo: null,
+                    direction: "",
+                    type: "",
+                    activeQuickFilter: ""
+                });
+            } else {
+                switch (sFilter) {
+                    case "inbound":
+                        oViewModel.setProperty("/filters/direction", "Entrant");
+                        break;
+                    case "outbound":
+                        oViewModel.setProperty("/filters/direction", "Sortant");
+                        break;
+                    case "all":
+                        oViewModel.setProperty("/filters", {
+                            dateFrom: null,
+                            dateTo: null,
+                            direction: "",
+                            type: "",
+                            activeQuickFilter: "all"
+                        });
+                        break;
+                }
+                oViewModel.setProperty("/filters/activeQuickFilter", sFilter);
+            }
+
+            this._applyFiltersAndSort();
+        },
+
+        // ====================== COLUMN VISIBILITY TOGGLE ======================
+        onToggleColumnVisibility: function (oEvent) {
+            var oButton = oEvent.getSource();
+            var sColumnId = oButton.data("column");
+            var oViewModel = this.getView().getModel("idocModel");
+            var oVisibility = oViewModel.getProperty("/columnVisibility");
+
+            oVisibility[sColumnId] = !oVisibility[sColumnId];
+            oViewModel.setProperty("/columnVisibility/" + sColumnId, oVisibility[sColumnId]);
+        },
+
+        // ====================== EXPORT TO EXCEL ======================
+        onExportToExcel: function () {
+            var oViewModel = this.getView().getModel("idocModel");
+            var aIdocs = oViewModel.getProperty("/IdocList");
+
+            if (aIdocs.length === 0) {
+                MessageBox.warning("Aucun IDoc à exporter.");
+                return;
+            }
+
+            // Create CSV data
+            var aCsvHeaders = ["Numéro IDoc", "N° Commande", "Type d'IDoc", "Direction", "Date création", "Statut"];
+            var aCsvRows = aIdocs.map(function (oIdoc) {
+                return [
+                    oIdoc.Idocnum,
+                    oIdoc.Ebeln,
+                    oIdoc.BasicTypes,
+                    oIdoc.Direction,
+                    oIdoc.CreatedAt,
+                    "53 – Succès"
+                ];
+            });
+
+            var sCsv = aCsvHeaders.join(",") + "\n";
+            sCsv += aCsvRows.map(function (aRow) {
+                return aRow.map(function (cell) {
+                    return '"' + (cell ? cell.toString().replace(/"/g, '""') : '') + '"';
+                }).join(",");
+            }).join("\n");
+
+            // Create blob and download
+            var oBlob = new Blob([sCsv], { type: "text/csv;charset=utf-8;" });
+            var sLink = encodeURI("data:text/csv;charset=utf-8," + sCsv);
+            var oLink = document.createElement("a");
+            oLink.href = sLink;
+            oLink.download = "IDocs_" + new Date().toISOString().split("T")[0] + ".csv";
+            document.body.appendChild(oLink);
+            oLink.click();
+            document.body.removeChild(oLink);
+
+            MessageToast.show(aIdocs.length + " IDoc(s) exporté(s) en Excel.");
+        },
+
+        // ====================== REFRESH DATA ======================
+        onRefresh: function () {
+            var oViewModel = this.getView().getModel("idocModel");
+            oViewModel.setProperty("/busy", true);
+            this._loadIdocs();
+        },
+
+        // ====================== COLUMN VISIBILITY SETTINGS ======================
+        onOpenColumnSettings: function () {
+            var oViewModel = this.getView().getModel("idocModel");
+            var oVisibility = oViewModel.getProperty("/columnVisibility");
+
+            var oSettingsModel = new JSONModel({
+                columns: [
+                    { id: "idocNum", label: "Numéro IDoc", visible: oVisibility.idocNum },
+                    { id: "ebeln", label: "N° Commande", visible: oVisibility.ebeln },
+                    { id: "type", label: "Type d'IDoc", visible: oVisibility.type },
+                    { id: "direction", label: "Direction", visible: oVisibility.direction },
+                    { id: "createdAt", label: "Date création", visible: oVisibility.createdAt },
+                    { id: "status", label: "Statut", visible: oVisibility.status }
+                ]
+            });
+
+            var oView = this.getView();
+
+            if (!this._oColumnDialog) {
+                Fragment.load({
+                    id: oView.getId(),
+                    name: "com.duhamel.project3.view.fragment.ColumnSettings",
+                    controller: this
+                }).then(function (oDialog) {
+                    this._oColumnDialog = oDialog;
+                    oView.addDependent(oDialog);
+                    this._oColumnDialog.setModel(oSettingsModel, "settingsModel");
+                    oDialog.open();
+                }.bind(this));
+            } else {
+                this._oColumnDialog.setModel(oSettingsModel, "settingsModel");
+                this._oColumnDialog.open();
+            }
+        },
+
+        onApplyColumnSettings: function () {
+            var oSettingsModel = this._oColumnDialog.getModel("settingsModel");
+            var aColumns = oSettingsModel.getProperty("/columns");
+            var oViewModel = this.getView().getModel("idocModel");
+            var oVisibility = {};
+
+            aColumns.forEach(function (col) {
+                oVisibility[col.id] = col.visible;
+            });
+
+            oViewModel.setProperty("/columnVisibility", oVisibility);
+            this._oColumnDialog.close();
+        },
+
+        onCancelColumnSettings: function () {
+            if (this._oColumnDialog) {
+                this._oColumnDialog.close();
+            }
         },
 
         onShowDetail: function (oEvent) {

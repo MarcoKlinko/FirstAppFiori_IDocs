@@ -1,0 +1,39 @@
+<core:FragmentDefinition 
+    xmlns:core="sap.ui.core"
+    xmlns:m="sap.m"
+    xmlns:f="sap.ui.layout.form">
+
+    <m:Dialog id="idColumnSettingsDialog"
+              title="Paramètres des Colonnes"
+              type="Standard"
+              showHeader="true">
+
+        <m:VBox class="sapUiMediumMargin" spacing="1rem">
+
+            <m:Title text="Sélectionnez les colonnes à afficher" level="H4" />
+
+            <m:List items="{settingsModel>/columns}">
+                <m:CustomListItem>
+                    <m:HBox alignItems="Center" justifyContent="SpaceBetween">
+                        <m:Text text="{settingsModel>label}" />
+                        <m:CheckBox selected="{settingsModel>visible}" />
+                    </m:HBox>
+                </m:CustomListItem>
+            </m:List>
+
+        </m:VBox>
+
+        <m:beginButton>
+            <m:Button text="Appliquer" 
+                     type="Emphasized"
+                     press="onApplyColumnSettings" />
+        </m:beginButton>
+
+        <m:endButton>
+            <m:Button text="Annuler" 
+                     press="onCancelColumnSettings" />
+        </m:endButton>
+
+    </m:Dialog>
+
+</core:FragmentDefinition>
